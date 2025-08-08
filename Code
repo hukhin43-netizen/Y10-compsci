@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Year 10 Computer Science — Course</title>
+<style>
+  /* ---------- Basic layout ---------- */
+  :root{
+    --bg:#f6f9fc; --card:#ffffff; --accent:#0b6ef6; --muted:#6b7280; --maxw:1000px;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+  body{margin:0;background:var(--bg);color:#0f1724;line-height:1.5;}
+  .wrap{max-width:var(--maxw);margin:28px auto;padding:18px;}
+  header{display:flex;align-items:center;gap:16px;margin-bottom:18px;}
+  .brand{display:flex;flex-direction:column;}
+  .brand h1{margin:0;font-size:20px;}
+  .brand p{margin:0;color:var(--muted);font-size:13px;}
+  nav{margin-left:auto;display:flex;gap:8px;align-items:center;}
+  button, .link-btn{background:transparent;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;}
+  .link-btn{color:var(--accent);font-weight:600;}
+  .card{background:var(--card);padding:16px;border-radius:12px;box-shadow:0 6px 18px rgba(12,20,40,0.06);}
+  .grid{display:grid;grid-template-columns:1fr 320px;gap:18px;}
+  @media (max-width:900px){.grid{grid-template-columns:1fr;} .aside{order:2}}
+  .lesson-list{display:flex;flex-direction:column;gap:12px;}
+  .lesson-item{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:8px;border:1px solid #eef2f7;}
+  .lesson-item h3{margin:0;font-size:15px;}
+  .muted{color:var(--muted);font-size:13px;}
+  .footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px;}
+  /* ---------- lesson viewer ---------- */
+  .viewer h2{margin-top:0;}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;}
+  .btn{background:var(--accent);color:white;padding:8px 12px;border-radius:8px;border:0;cursor:pointer;font-weight:600;}
+  .btn-outline{background:transparent;color:var(--accent);border:1px solid #d9e7ff;}
+  pre{background:#0b1220;color:#d6f0ff;padding:12px;border-radius:8px;overflow:auto;font-family:ui-monospace, SFMono-Regular, Menlo, monospace;}
+  .code-area{width:100%;height:160px;border:1px dashed #dfe8ff;border-radius:8px;padding:8px;font-family:ui-monospace,monospace;resize:vertical;}
+  .quiz{margin-top:12px;}
+  .q{padding:10px;border-radius:8px;border:1px solid #eef2f7;margin-bottom:8px;}
+  .q.correct{border-color:#a7f3d0;background:#ecfdf5}
+  .q.incorrect{border-color:#fecaca;background:#fff1f2}
+  /* progress */
+  .progress{background:#e6eefc;border-radius:999px;overflow:hidden;height:12px;}
+  .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#5fb3ff);width:0%}
+  /* printable worksheet modal */
+  .modal{position:fixed;inset:0;background:rgba(2,6,23,0.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:60}
+  .modal .box{max-width:720px;width:100%;background:white;padding:18px;border-radius:10px;max-height:90vh;overflow:auto;}
+  .close-x{float:right;background:transparent;border:0;font-size:18px;cursor:pointer;color:var(--muted)}
+  /* small helpers */
+  .small{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div style="width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#2ec4ff);display:flex;align-items:center;justify-content:center;color:white;font-weight:700">CS</div>
+      <div class="brand">
+        <h1>Year 10 Computer Science — Course</h1>
+        <p class="small">Core concepts, activities, quizzes & teacher notes</p>
+      </div>
+      <nav>
+        <button class="link-btn" id="btn-reset">Reset progress</button>
+        <button class="btn" id="btn-print">Print worksheet</button>
+      </nav>
+    </header>
+
+    <main class="grid">
+      <section class="card viewer" id="viewer">
+        <h2 id="lesson-title">Welcome</h2>
+        <div class="small" id="lesson-tagline">A compact course for Year 10 — start with Computational Thinking</div>
+        <div style="margin-top:12px" id="lesson-body">
+          <p>Welcome! Choose a lesson from the left. Each lesson includes: a clear explanation, example code, a hands-on interactive activity, and a short quiz. Progress is saved automatically.</p>
+          <div style="margin-top:12px" class="progress" aria-label="Course progress">
+            <i id="progress-bar" style="width:0%"></i>
+          </div>
+        </div>
+
+        <div id="lesson-content" style="margin-top:14px"></div>
+      </section>
+
+      <aside class="aside">
+        <div class="card">
+          <h3 style="margin-top:0">Lessons</h3>
+          <div class="lesson-list" id="lesson-list"></div>
+          <div style="margin-top:12px">
+            <strong>Teacher notes</strong>
+            <p class="small" id="teacher-notes">Each lesson has objectives, suggested duration and differentiation tips. Use the printable worksheet button to produce quick handouts.</p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3 style="margin-top:0">Quick resources</h3>
+          <ul class="small">
+            <li>Suggested IDE: VS Code (for homework)</li>
+            <li>Online Python: Replit / Trinket</li>
+            <li>HTML/JS practice: open the "Try JS" boxes here</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+
+    <div class="footer card" style="margin-top:12px">
+      <small>Built for Year 10. Edit the content in <code>index.html</code> to adapt to your syllabus.</small>
+    </div>
+
+    <!-- worksheet modal -->
+    <div class="modal" id="modal">
+      <div class="box">
+        <button class="close-x" id="close-modal">✕</button>
+        <div id="worksheet-content">
+          <!-- populated by JS -->
+        </div>
+        <div style="margin-top:12px;text-align:right">
+          <button class="btn-outline" id="btn-close">Close</button>
+          <button class="btn" id="btn-print-modal">Print</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ---------- Course data ---------- */
+const lessons = [
+  {
+    id: "ct",
+    title: "Computational Thinking",
+    tagline: "Decomposition, pattern recognition, abstraction, algorithms",
+    objectives: ["Explain 4 pillars of computational thinking","Decompose a problem into subproblems","Write step-by-step algorithm for a simple task"],
+    duration: "40 mins",
+    teacher: "Starter lesson — group activity and whiteboard work.",
+    content: `
+      <h3>Concepts</h3>
+      <p><strong>Decomposition:</strong> splitting a problem into smaller parts.</p>
+      <p><strong>Pattern recognition:</strong> finding similarities across problems.</p>
+      <p><strong>Abstraction:</strong> ignoring irrelevant details.</p>
+      <p><strong>Algorithm design:</strong> precise step-by-step instructions.</p>
+      <h3>Activity — build a recipe</h3>
+      <p>In pairs, write an algorithm that describes how to make a jam sandwich — be precise!</p>
+    `,
+    exercise: {
+      type: "text",
+      prompt: "Write an algorithm (5–10 steps) for making a toast slice with butter."
+    },
+    quiz: [
+      {q:"Which of these is an example of decomposition?", a:["Splitting a program into functions","Using a variable to store data","Turning on your computer"], correct:0},
+      {q:"Abstraction is:", a:["Ignoring irrelevant details","Writing code in Python","Testing software"], correct:0}
+    ]
+  },
+
+  {
+    id: "binary",
+    title: "Binary & Data Representation",
+    tagline: "How computers store numbers, text & images",
+    objectives:["Convert small numbers between binary and decimal","Explain ASCII basics","Represent simple images using pixels"],
+    duration:"40 mins",
+    teacher:"Hands-on number conversion and short homework.",
+    content: `
+      <h3>Binary basics</h3>
+      <p>Binary uses base-2: each digit (bit) is 0 or 1. Place values are powers of 2.</p>
+      <p><strong>Example:</strong> 1101₂ = 1×8 + 1×4 + 0×2 + 1×1 = 13₁₀</p>
+      <h3>ASCII</h3>
+      <p>Text is stored as numbers; ASCII maps characters to numeric codes.</p>
+    `,
+    exercise: {
+      type: "convert",
+      prompt: "Convert binary <code>10110</code> to decimal."
+    },
+    quiz:[
+      {q:"110₂ equals decimal:", a:["2","3","6","4"], correct:2},
+      {q:"A byte is:", a:["4 bits","8 bits","16 bits","32 bits"], correct:1}
+    ]
+  },
+
+  {
+    id: "python",
+    title: "Python — Variables, Conditionals & Loops",
+    tagline: "Write simple programs in Python-style pseudocode",
+    objectives:["Use variables","Write if/else statements","Use for & while loops"],
+    duration:"60 mins",
+    teacher:"Pair-programming lab; practical exercises.",
+    content: `
+      <h3>Variables</h3>
+      <p>Store values: <code>age = 15</code></p>
+      <h3>Conditionals</h3>
+      <pre>if score >= 50:
+    print("Pass")
+else:
+    print("Fail")</pre>
+      <h3>Loops</h3>
+      <pre>for i in range(5):
+    print(i)</pre>
+    `,
+    exercise: {
+      type: "js-run",
+      prompt: "Use the JS runner to implement a function that returns the sum of numbers from 1 to n.",
+      starter: `// Implement sumTo(n)
+function sumTo(n){
+  // your code here
+}
+
+console.log(sumTo(5)); // should print 15`
+    },
+    quiz:[
+      {q:"Which loop repeats while a condition is true?", a:["for","while","repeat","switch"], correct:1},
+      {q:"What does '==' typically mean in many languages?", a:["Assignment","Equality comparison","Start of comment","Function name"], correct:1}
+    ]
+  },
+
+  {
+    id: "algorithms",
+    title: "Algorithms & Problem Solving",
+    tagline: "Searching, sorting & basic complexity ideas",
+    objectives:["Describe linear search and bubble sort","Trace simple algorithms","Understand 'efficiency' qualitatively"],
+    duration:"50 mins",
+    teacher:"Trace algorithms on small lists by hand, then code."
+  },
+
+  {
+    id: "networks",
+    title: "Networks & the Internet",
+    tagline: "How devices exchange data, basic protocols",
+    objectives:["Explain packets, IP, DNS & HTTP at a high level","Identify cyber security basics"],
+    duration:"40 mins",
+    teacher:"Class discussion + mapping activity."
+  },
+
+  {
+    id: "ethics",
+    title: "Ethics, Safety & GDPR basics",
+    tagline: "Digital citizenship, privacy & responsible computing",
+    objectives:["Explain data privacy","Discuss ethical implications of tech","Know safe online behaviors"],
+    duration:"40 mins",
+    teacher:"Case studies and debates."
+  }
+];
+
+/* ---------- UI wiring ---------- */
+const lessonListEl = document.getElementById('lesson-list');
+const lessonTitle = document.getElementById('lesson-title');
+const lessonTagline = document.getElementById('lesson-tagline');
+const lessonBody = document.getElementById('lesson-body');
+const lessonContent = document.getElementById('lesson-content');
+const progressBar = document.getElementById('progress-bar');
+const modal = document.getElementById('modal');
+const worksheetContent = document.getElementById('worksheet-content');
+
+let completed = JSON.parse(localStorage.getItem('y10cs_completed') || '[]');
+
+function updateProgress() {
+  const pct = Math.round((completed.length / lessons.length) * 100);
+  progressBar.style.width = pct + '%';
+}
+
+function makeLessonItem(lesson){
+  const el = document.createElement('div');
+  el.className = 'lesson-item';
+  el.innerHTML = `<div>
+      <h3>${lesson.title}</h3>
+      <div class="muted">${lesson.tagline || ''}</div>
+    </div>
+    <div style="text-align:right">
+      <div class="small">${lesson.duration || ''}</div>
+      <button class="btn-outline" data-id="${lesson.id}">Open</button>
+    </div>`;
+  lessonListEl.appendChild(el);
+  el.querySelector('button').addEventListener('click', ()=> openLesson(lesson.id));
+}
+
+function populateList(){
+  lessonListEl.innerHTML = '';
+  lessons.forEach(makeLessonItem);
+}
+populateList();
+updateProgress();
+
+/* open a lesson by id */
+function openLesson(id){
+  const lesson = lessons.find(l=>l.id===id);
+  if(!lesson) return;
+  lessonTitle.textContent = lesson.title;
+  lessonTagline.textContent = lesson.tagline || '';
+  lessonBody.innerHTML = `<p class="small"><strong>Objectives:</strong> ${ (lesson.objectives||[]).join(' · ') }</p>
+                          <p class="small"><strong>Duration:</strong> ${lesson.duration || '—'}</p>
+                          <p class="small"><strong>Teacher notes:</strong> ${lesson.teacher || '—'}</p>`;
+  // main content
+  lessonContent.innerHTML = (lesson.content || '') + renderExercise(lesson) + renderQuiz(lesson);
+  // mark completed button
+  attachRunHandlers(lesson);
+}
+
+/* create exercise HTML based on type */
+function renderExercise(lesson){
+  if(!lesson.exercise) return '';
+  const e = lesson.exercise;
+  if(e.type === 'text'){
+    return `<h3>Activity</h3>
+      <p>${e.prompt}</p>
+      <textarea class="code-area" id="exercise-text"></textarea>
+      <div style="margin-top:8px"><button class="btn" id="submit-text">Submit</button></div>`;
+  } else if(e.type === 'convert'){
+    return `<h3>Activity</h3>
+      <p>${e.prompt}</p>
+      <input id="convert-answer" placeholder="Decimal answer" style="padding:8px;border-radius:6px;border:1px solid #eef2f7" />
+      <div style="margin-top:8px"><button class="btn" id="submit-convert">Check</button><span id="convert-feedback" class="small" style="margin-left:8px"></span></div>`;
+  } else if(e.type === 'js-run'){
+    return `<h3>Activity — Try JS</h3>
+      <p>${e.prompt}</p>
+      <textarea class="code-area" id="js-code">${e.starter || ''}</textarea>
+      <div style="margin-top:8px">
+        <button class="btn" id="run-js">Run</button>
+        <button class="btn-outline" id="reset-js">Reset</button>
+      </div>
+      <pre id="js-output">Console output will appear here...</pre>`;
+  }
+  return '';
+}
+
+/* quiz rendering */
+function renderQuiz(lesson){
+  if(!lesson.quiz) return '';
+  let html = `<div class="quiz"><h3>Quiz</h3>`;
+  lesson.quiz.forEach((qq,i)=>{
+    html += `<div class="q" data-idx="${i}">
+      <div><strong>Q${i+1}.</strong> ${qq.q}</div>
+      <div style="margin-top:8px">${qq.a.map((opt,oi)=>`<label style="display:block"><input type="radio" name="q${i}" value="${oi}"> ${opt}</label>`).join('')}</div>
+      <div class="small" style="margin-top:8px"><button class="btn-outline check-ans" data-idx="${i}">Check answer</button></div>
+    </div>`;
+  });
+  html += `<div style="margin-top:8px"><button class="btn" id="mark-complete">Mark lesson complete</button></div></div>`;
+  return html;
+}
+
+/* attach handlers (delegated) */
+function attachRunHandlers(lesson){
+  // text submit
+  const submitText = document.getElementById('submit-text');
+  if(submitText){
+    submitText.onclick = ()=>{
+      const v = document.getElementById('exercise-text').value.trim();
+      if(!v) return alert('Write your steps then press Submit.');
+      alert('Great — saved to local progress. (Teachers: review responses manually.)');
+      saveCompletion(lesson.id);
+    };
+  }
+
+  // convert check
+  const subConv = document.getElementById('submit-convert');
+  if(subConv){
+    subConv.onclick = ()=>{
+      const ans = document.getElementById('convert-answer').value.trim();
+      // for demonstration, accept 22 for 10110 -> 22
+      const correct = parseInt('10110',2);
+      const fb = document.getElementById('convert-feedback');
+      if(String(ans) === String(correct)){
+        fb.textContent = 'Correct ✔';
+        fb.style.color = 'green';
+        saveCompletion(lesson.id);
+      } else {
+        fb.textContent = 'Try again ✖ (Hint: convert binary to decimal)';
+        fb.style.color = 'crimson';
+      }
+    };
+  }
+
+  // JS runner
+  const runJs = document.getElementById('run-js');
+  const resetJs = document.getElementById('reset-js');
+  if(runJs){
+    runJs.onclick = ()=>{
+      const code = document.getElementById('js-code').value;
+      const out = document.getElementById('js-output');
+      // sandboxed runner: run in Function to avoid access to DOM/window in most cases
+      try{
+        const consoleOutputs = [];
+        const fakeConsole = {
+          log: (...args)=> consoleOutputs.push(args.join(' ')),
+          error: (...args)=> consoleOutputs.push('ERROR: ' + args.join(' '))
+        };
+        const wrapped = new Function('console', code);
+        wrapped(fakeConsole);
+        out.textContent = consoleOutputs.join('\\n') || '(no output)';
+        // quick heuristic: if output includes expected numeric result for starter tasks, mark complete
+        if(out.textContent.includes('15') || out.textContent.match(/\\b15\\b/)){
+          saveCompletion(lesson.id);
+        }
+      }catch(err){
+        out.textContent = 'Runtime error: ' + err.message;
+      }
+    };
+    resetJs.onclick = ()=>{
+      document.getElementById('js-code').value = lesson.exercise.starter || '';
+      document.getElementById('js-output').textContent = 'Console output will appear here...';
+    };
+  }
+
+  // quiz check buttons
+  document.querySelectorAll('.check-ans').forEach(btn=>{
+    btn.onclick = (ev)=>{
+      const idx = Number(btn.dataset.idx);
+      const qDiv = btn.closest('.q');
+      const selected = qDiv.querySelector(`input[name="q${idx}"]:checked`);
+      const correct = lesson.quiz[idx].correct;
+      if(!selected) return alert('Select an option first.');
+      const val = Number(selected.value);
+      if(val === correct){
+        qDiv.classList.remove('incorrect');
+        qDiv.classList.add('correct');
+        alert('Correct ✅');
+      } else {
+        qDiv.classList.remove('correct');
+        qDiv.classList.add('incorrect');
+        alert('Not quite — review the lesson and try again.');
+      }
+    };
+  });
+
+  // mark complete button
+  const markBtn = document.getElementById('mark-complete');
+  if(markBtn){
+    markBtn.onclick = ()=>{ saveCompletion(lesson.id); alert('Marked as complete.'); };
+  }
+}
+
+/* save completion into localStorage */
+function saveCompletion(id){
+  if(!completed.includes(id)){
+    completed.push(id);
+    localStorage.setItem('y10cs_completed', JSON.stringify(completed));
+    updateProgress();
+    highlightCompleted();
+  }
+}
+
+/* fill teacher worksheet for printing */
+document.getElementById('btn-print').addEventListener('click', ()=> openWorksheet());
+document.getElementById('btn-print-modal').addEventListener('click', ()=> { window.print(); });
+document.getElementById('btn-close').addEventListener('click', ()=> closeModal());
+document.getElementById('close-modal').addEventListener('click', ()=> closeModal());
+
+function openWorksheet(){
+  // produce a printable worksheet that includes a summary of each lesson and a quick activity
+  let html = `<h2>Printable Worksheet — Year 10 Computer Science</h2>
+    <p class="small">Teacher editable. Print and hand out.</p>
+    <hr>`;
+  lessons.forEach((l,i)=>{
+    html += `<h3>${i+1}. ${l.title} <small class="small">(${l.duration || '—'})</small></h3>
+      <p><strong>Objectives:</strong> ${(l.objectives||[]).join(', ')}</p>
+      <p>${(l.content || '').replace(/<[^>]+>/g,'').slice(0,250)}...</p>
+      <p><strong>Activity:</strong> ${ (l.exercise && l.exercise.prompt) ? l.exercise.prompt : 'Class discussion / teacher task' }</p>
+      <hr>`;
+  });
+  worksheetContent.innerHTML = html;
+  modal.style.display = 'flex';
+}
+function closeModal(){ modal.style.display = 'none'; }
+
+/* Reset progress handler */
+document.getElementById('btn-reset').addEventListener('click', ()=>{
+  if(confirm('Reset saved progress? This will clear completions.')) {
+    completed = [];
+    localStorage.removeItem('y10cs_completed');
+    updateProgress();
+    highlightCompleted();
+  }
+});
+
+/* highlight completed lessons in list */
+function highlightCompleted(){
+  // small badge
+  lessonListEl.querySelectorAll('.lesson-item').forEach(item=>{
+    const btn = item.querySelector('button');
+    const id = btn.dataset.id;
+    const exists = completed.includes(id);
+    item.style.opacity = exists ? 0.7 : 1;
+    if(exists){
+      if(!item.querySelector('.small.completed')) {
+        const s = document.createElement('div'); s.className='small completed'; s.textContent='✓ done'; item.querySelector('div').appendChild(s);
+      }
+    } else {
+      const s = item.querySelector('.small.completed'); if(s) s.remove();
+    }
+  });
+}
+highlightCompleted();
+
+/* open first lesson by default */
+openLesson(lessons[0].id);
+
+/* small accessibility: keyboard nav */
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'n'){ // next lesson
+    const idx = lessons.findIndex(l=>l.id === lessonTitle.textContent.toLowerCase().split(' ').join(''));
+  }
+});
+</script>
+</body>
+</html>
